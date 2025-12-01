@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Ondulatória</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .wave-container {
+            background: linear-gradient(to bottom, #1a1a2e 0%, #16213e 100%);
+            border-radius: 15px;
+            padding: 40px 20px;
+            margin: 30px 0;
+            position: relative;
+            box-shadow: inset 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.3);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .control-group {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px solid #e0e0e0;
+        }
+
+        .control-group h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-container {
+            margin: 15px 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 12px;
+            border-radius: 6px;
+            background: #d3d3d3;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #764ba2;
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .value-display {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .wave-type-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .wave-type-btn {
+            padding: 12px;
+            border: 3px solid #667eea;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .wave-type-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .wave-type-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .info-panel h3 {
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .formulas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .formula-card {
+            background: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .formula-card h4 {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .formula-card .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .stat-card h4 {
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .stat-card .value {
+            font-size: 1.6em;
+            font-weight: bold;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.2);
+        }
+
+        .color-option.active {
+            border-color: #667eea;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌊 Simulador de Ondulatória 🌊</h1>
+        <p class="subtitle">Explore as propriedades das ondas - Física Interativa</p>
+
+        <div class="buttons">
+            <button class="btn-play" onclick="startAnimation()">▶️ Iniciar</button>
+            <button class="btn-pause" onclick="pauseAnimation()">⏸️ Pausar</button>
+            <button class="btn-reset" onclick="resetAnimation()">🔄 Reiniciar</button>
+        </div>
+
+        <div class="wave-container">
+            <canvas id="waveCanvas" width="1200" height="400"></canvas>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <h3>📏 Amplitude (A)</h3>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Amplitude:</span>
+                        <span class="value-display" id="amplitudeValue">50 unidades</span>
+                    </div>
+                    <input type="range" id="amplitudeSlider" min="10" max="150" value="50" step="5">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>📐 Comprimento de Onda (λ)</h3>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>λ:</span>
+                        <span class="value-display" id="wavelengthValue">100 unidades</span>
+                    </div>
+                    <input type="range" id="wavelengthSlider" min="50" max="300" value="100" step="10">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>⚡ Frequência (f)</h3>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>f:</span>
+                        <span class="value-display" id="frequencyValue">2.0 Hz</span>
+                    </div>
+                    <input type="range" id="frequencySlider" min="0.5" max="5" value="2" step="0.5">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>🎨 Tipo de Onda</h3>
+                <div class="wave-type-selector">
+                    <button class="wave-type-btn active" onclick="setWaveType('sine')">🌊 Senoidal</button>
+                    <button class="wave-type-btn" onclick="setWaveType('square')">📊 Quadrada</button>
+                    <button class="wave-type-btn" onclick="setWaveType('triangle')">📐 Triangular</button>
+                    <button class="wave-type-btn" onclick="setWaveType('sawtooth')">🔺 Dente de Serra</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>🎨 Cor da Onda</h3>
+                <div class="color-picker">
+                    <div class="color-option active" style="background: #00f2fe;" onclick="setWaveColor('#00f2fe')"></div>
+                    <div class="color-option" style="background: #38ef7d;" onclick="setWaveColor('#38ef7d')"></div>
+                    <div class="color-option" style="background: #f5576c;" onclick="setWaveColor('#f5576c')"></div>
+                    <div class="color-option" style="background: #ffd700;" onclick="setWaveColor('#ffd700')"></div>
+                    <div class="color-option" style="background: #ff6b6b;" onclick="setWaveColor('#ff6b6b')"></div>
+                    <div class="color-option" style="background: #c471ed;" onclick="setWaveColor('#c471ed')"></div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>⚙️ Velocidade da Animação</h3>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Velocidade:</span>
+                        <span class="value-display" id="speedValue">1.0x</span>
+                    </div>
+                    <input type="range" id="speedSlider" min="0.1" max="3" value="1" step="0.1">
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h3>📚 Equações da Ondulatória</h3>
+            
+            <div class="formulas">
+                <div class="formula-card">
+                    <h4>Velocidade da Onda</h4>
+                    <div class="formula">v = λ × f</div>
+                </div>
+                <div class="formula-card">
+                    <h4>Período</h4>
+                    <div class="formula">T = 1 / f</div>
+                </div>
+                <div class="formula-card">
+                    <h4>Função de Onda</h4>
+                    <div class="formula">y = A·sen(kx - ωt)</div>
+                </div>
+                <div class="formula-card">
+                    <h4>Número de Onda</h4>
+                    <div class="formula">k = 2π / λ</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 20px;">📊 Propriedades da Onda</h3>
+            <div class="stats">
+                <div class="stat-card">
+                    <h4>Amplitude (A)</h4>
+                    <div class="value" id="ampStat">50 un.</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Comprimento λ</h4>
+                    <div class="value" id="lambdaStat">100 un.</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Frequência (f)</h4>
+                    <div class="value" id="freqStat">2.0 Hz</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Período (T)</h4>
+                    <div class="value" id="periodStat">0.5 s</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Velocidade (v)</h4>
+                    <div class="value" id="velocityStat">200 un/s</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('waveCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let animationId = null;
+        let isRunning = false;
+        let phase = 0;
+        let waveType = 'sine';
+        let waveColor = '#00f2fe';
+
+        const amplitudeSlider = document.getElementById('amplitudeSlider');
+        const wavelengthSlider = document.getElementById('wavelengthSlider');
+        const frequencySlider = document.getElementById('frequencySlider');
+        const speedSlider = document.getElementById('speedSlider');
+
+        amplitudeSlider.addEventListener('input', updateValues);
+        wavelengthSlider.addEventListener('input', updateValues);
+        frequencySlider.addEventListener('input', updateValues);
+        speedSlider.addEventListener('input', updateValues);
+
+        function updateValues() {
+            const amplitude = parseFloat(amplitudeSlider.value);
+            const wavelength = parseFloat(wavelengthSlider.value);
+            const frequency = parseFloat(frequencySlider.value);
+            const speed = parseFloat(speedSlider.value);
+
+            document.getElementById('amplitudeValue').textContent = `${amplitude} unidades`;
+            document.getElementById('wavelengthValue').textContent = `${wavelength} unidades`;
+            document.getElementById('frequencyValue').textContent = `${frequency.toFixed(1)} Hz`;
+            document.getElementById('speedValue').textContent = `${speed.toFixed(1)}x`;
+
+            const period = 1 / frequency;
+            const velocity = wavelength * frequency;
+
+            document.getElementById('ampStat').textContent = `${amplitude} un.`;
+            document.getElementById('lambdaStat').textContent = `${wavelength} un.`;
+            document.getElementById('freqStat').textContent = `${frequency.toFixed(1)} Hz`;
+            document.getElementById('periodStat').textContent = `${period.toFixed(2)} s`;
+            document.getElementById('velocityStat').textContent = `${velocity.toFixed(0)} un/s`;
+        }
+
+        function setWaveType(type) {
+            waveType = type;
+            document.querySelectorAll('.wave-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function setWaveColor(color) {
+            waveColor = color;
+            document.querySelectorAll('.color-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function drawWave() {
+            const amplitude = parseFloat(amplitudeSlider.value);
+            const wavelength = parseFloat(wavelengthSlider.value);
+            const frequency = parseFloat(frequencySlider.value);
+            const speed = parseFloat(speedSlider.value);
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Desenhar linha central
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height / 2);
+            ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+
+            // Desenhar onda
+            ctx.strokeStyle = waveColor;
+            ctx.lineWidth = 4;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = waveColor;
+            ctx.beginPath();
+
+            for (let x = 0; x < canvas.width; x++) {
+                let y;
+                const angle = (2 * Math.PI * x) / wavelength - phase;
+
+                switch(waveType) {
+                    case 'sine':
+                        y = amplitude * Math.sin(angle);
+                        break;
+                    case 'square':
+                        y = amplitude * Math.sign(Math.sin(angle));
+                        break;
+                    case 'triangle':
+                        y = amplitude * (2 / Math.PI) * Math.asin(Math.sin(angle));
+                        break;
+                    case 'sawtooth':
+                        y = amplitude * (2 / Math.PI) * (angle % (2 * Math.PI) - Math.PI);
+                        break;
+                }
+
+                const yPos = canvas.height / 2 - y;
+
+                if (x === 0) {
+                    ctx.moveTo(x, yPos);
+                } else {
+                    ctx.lineTo(x, yPos);
+                }
+            }
+
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Desenhar marcadores de comprimento de onda
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.font = '14px Arial';
+            for (let i = 0; i < canvas.width / wavelength; i++) {
+                const x = i * wavelength;
+                ctx.fillRect(x, canvas.height / 2 - 10, 2, 20);
+                if (i > 0) {
+                    ctx.fillText('λ', x - wavelength / 2 - 10, canvas.height / 2 - 20);
+                }
+            }
+
+            // Desenhar amplitude
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(20, canvas.height / 2);
+            ctx.lineTo(20, canvas.height / 2 - amplitude);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillText('A', 25, canvas.height / 2 - amplitude / 2);
+        }
+
+        function animate() {
+            if (!isRunning) return;
+
+            const frequency = parseFloat(frequencySlider.value);
+            const speed = parseFloat(speedSlider.value);
+            
+            phase += (2 * Math.PI * frequency * speed) / 60;
+            
+            drawWave();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function startAnimation() {
+            if (isRunning) return;
+            isRunning = true;
+            animate();
+        }
+
+        function pauseAnimation() {
+            isRunning = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+        }
+
+        function resetAnimation() {
+            pauseAnimation();
+            phase = 0;
+            ctx.fillStyle = 'rgba(0, 0, 0, 1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawWave();
+        }
+
+        updateValues();
+        drawWave();
+    </script>
+</body>
+</html>
